@@ -1,0 +1,167 @@
+import React, { useState } from 'react';
+import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import { motion } from 'motion/react';
+
+export function Contact() {
+  const [formState, setFormState] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    // Simulate API call
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setSubmitted(true);
+      setFormState({ name: '', email: '', subject: '', message: '' });
+      setTimeout(() => setSubmitted(false), 5000);
+    }, 1500);
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-12 space-y-12">
+      <div className="text-center space-y-4">
+        <h1 className="text-4xl font-bold tracking-tight lg:text-5xl">Liên hệ với chúng tôi</h1>
+        <p className="text-muted-foreground max-w-2xl mx-auto">
+          Bạn có câu hỏi, góp ý hay muốn hợp tác? Hãy để lại lời nhắn, chúng tôi sẽ phản hồi sớm nhất có thể.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+        {/* Contact Info */}
+        <div className="space-y-8">
+          <div className="rounded-3xl border bg-card p-8 shadow-sm space-y-8">
+            <h3 className="text-2xl font-bold">Thông tin liên hệ</h3>
+            <div className="space-y-6">
+              <div className="flex items-start gap-4">
+                <div className="rounded-2xl bg-primary/10 p-4 text-primary">
+                  <Mail className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="font-bold">Email</div>
+                  <div className="text-muted-foreground">contact@ecoguard.org</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="rounded-2xl bg-secondary/10 p-4 text-secondary">
+                  <Phone className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="font-bold">Điện thoại</div>
+                  <div className="text-muted-foreground">+84 (0) 123 456 789</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="rounded-2xl bg-amber-500/10 p-4 text-amber-500">
+                  <MapPin className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="font-bold">Địa chỉ</div>
+                  <div className="text-muted-foreground">123 Đường Môi Trường, Quận Cầu Giấy, Hà Nội</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl overflow-hidden h-[300px] border shadow-sm">
+             <img 
+               src="https://picsum.photos/seed/map/800/600" 
+               alt="Map" 
+               className="h-full w-full object-cover"
+               referrerPolicy="no-referrer"
+             />
+          </div>
+        </div>
+
+        {/* Contact Form */}
+        <div className="rounded-3xl border bg-card p-8 shadow-sm lg:p-12">
+          {submitted ? (
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex flex-col items-center justify-center h-full text-center space-y-6"
+            >
+              <div className="rounded-full bg-emerald-500/10 p-6 text-emerald-500">
+                <CheckCircle2 className="h-16 w-16" />
+              </div>
+              <h3 className="text-3xl font-bold">Cảm ơn bạn!</h3>
+              <p className="text-muted-foreground">Lời nhắn của bạn đã được gửi đi thành công. Chúng tôi sẽ phản hồi trong vòng 24 giờ làm việc.</p>
+              <button 
+                onClick={() => setSubmitted(false)}
+                className="text-primary font-bold hover:underline"
+              >
+                Gửi lời nhắn khác
+              </button>
+            </motion.div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Họ và tên</label>
+                  <input
+                    required
+                    type="text"
+                    value={formState.name}
+                    onChange={(e) => setFormState({...formState, name: e.target.value})}
+                    placeholder="Nguyễn Văn A"
+                    className="w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Email</label>
+                  <input
+                    required
+                    type="email"
+                    value={formState.email}
+                    onChange={(e) => setFormState({...formState, email: e.target.value})}
+                    placeholder="example@email.com"
+                    className="w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Chủ đề</label>
+                <input
+                  required
+                  type="text"
+                  value={formState.subject}
+                  onChange={(e) => setFormState({...formState, subject: e.target.value})}
+                  placeholder="Tôi muốn hợp tác..."
+                  className="w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Lời nhắn</label>
+                <textarea
+                  required
+                  rows={5}
+                  value={formState.message}
+                  onChange={(e) => setFormState({...formState, message: e.target.value})}
+                  placeholder="Nội dung lời nhắn của bạn..."
+                  className="w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-4 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+              >
+                {isSubmitting ? 'Đang gửi...' : (
+                  <>
+                    Gửi lời nhắn <Send className="h-5 w-5" />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

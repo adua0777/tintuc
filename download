@@ -1,0 +1,146 @@
+import React, { useState } from 'react';
+import { Download as DownloadIcon, FileText, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+import { MOCK_POLLUTION_DATA, MOCK_TIME_SERIES } from '../constants';
+import { motion } from 'motion/react';
+
+export function Download() {
+  const [isExporting, setIsExporting] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const exportToPDF = () => {
+    setIsExporting(true);
+    const doc = new jsPDF();
+    
+    // Add title
+    doc.setFontSize(20);
+    doc.text('Báo cáo Ô nhiễm Môi trường 2024', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Ngày xuất: ${new Date().toLocaleDateString()}`, 20, 30);
+
+    // Add table
+    const tableData = MOCK_POLLUTION_DATA.map(item => [
+      item.region,
+      item.type,
+      item.level.toString(),
+      item.date
+    ]);
+
+    (doc as any).autoTable({
+      startY: 40,
+      head: [['Khu vực', 'Loại ô nhiễm', 'Chỉ số', 'Ngày']],
+      body: tableData,
+      theme: 'grid',
+      headStyles: { fillColor: [16, 185, 129] }
+    });
+
+    doc.save('EcoGuard_Report.pdf');
+    
+    setTimeout(() => {
+      setIsExporting(false);
+      showSuccess();
+    }, 1000);
+  };
+
+  const exportToExcel = () => {
+    setIsExporting(true);
+    
+    const worksheet = XLSX.utils.json_to_sheet(MOCK_POLLUTION_DATA);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Pollution Data");
+    
+    // Add second sheet
+    const tsWorksheet = XLSX.utils.json_to_sheet(MOCK_TIME_SERIES);
+    XLSX.utils.book_append_sheet(workbook, tsWorksheet, "Time Series");
+
+    XLSX.writeFile(workbook, "EcoGuard_Data.xlsx");
+    
+    setTimeout(() => {
+      setIsExporting(false);
+      showSuccess();
+    }, 1000);
+  };
+
+  const showSuccess = () => {
+    setSuccess(true);
+    setTimeout(() => setSuccess(false), 3000);
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-12 space-y-12">
+      <div className="space-y-4">
+        <h1 className="text-4xl font-bold tracking-tight">Tải dữ liệu</h1>
+        <p className="text-muted-foreground">Xuất các báo cáo và dữ liệu thô để phục vụ mục đích nghiên cứu và lưu trữ.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {/* PDF Export Card */}
+        <motion.div 
+          whileHover={{ y: -5 }}
+          className="flex flex-col items-center justify-center rounded-3xl border bg-card p-12 text-center shadow-sm"
+        >
+          <div className="mb-6 rounded-full bg-red-500/10 p-6 text-red-500">
+            <FileText className="h-12 w-12" />
+          </div>
+          <h3 className="mb-4 text-2xl font-bold">Báo cáo PDF</h3>
+          <p className="mb-8 text-muted-foreground">
+            Tải xuống báo cáo tổng hợp định dạng PDF với các bảng biểu và phân tích chi tiết.
+          </p>
+          <button
+            onClick={exportToPDF}
+            disabled={isExporting}
+            className="flex items-center gap-2 rounded-full bg-primary px-8 py-3 font-bold text-white transition-all hover:scale-105 disabled:opacity-50"
+          >
+            <DownloadIcon className="h-5 w-5" />
+            {isExporting ? 'Đang xử lý...' : 'Tải PDF'}
+          </button>
+        </motion.div>
+
+        {/* Excel Export Card */}
+        <motion.div 
+          whileHover={{ y: -5 }}
+          className="flex flex-col items-center justify-center rounded-3xl border bg-card p-12 text-center shadow-sm"
+        >
+          <div className="mb-6 rounded-full bg-emerald-500/10 p-6 text-emerald-500">
+            <FileSpreadsheet className="h-12 w-12" />
+          </div>
+          <h3 className="mb-4 text-2xl font-bold">Dữ liệu Excel</h3>
+          <p className="mb-8 text-muted-foreground">
+            Xuất dữ liệu thô định dạng .xlsx để bạn có thể tự phân tích bằng các công cụ bảng tính.
+          </p>
+          <button
+            onClick={exportToExcel}
+            disabled={isExporting}
+            className="flex items-center gap-2 rounded-full bg-secondary px-8 py-3 font-bold text-white transition-all hover:scale-105 disabled:opacity-50"
+          >
+            <DownloadIcon className="h-5 w-5" />
+            {isExporting ? 'Đang xử lý...' : 'Tải Excel'}
+          </button>
+        </motion.div>
+      </div>
+
+      {success && (
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          className="fixed bottom-8 right-8 flex items-center gap-3 rounded-xl bg-emerald-500 px-6 py-4 text-white shadow-2xl"
+        >
+          <CheckCircle2 className="h-6 w-6" />
+          <span className="font-bold">Tải xuống thành công!</span>
+        </motion.div>
+      )}
+
+      <div className="rounded-2xl bg-muted/50 p-8">
+        <h4 className="mb-4 font-bold">Lưu ý về dữ liệu:</h4>
+        <ul className="list-disc space-y-2 pl-6 text-sm text-muted-foreground">
+          <li>Dữ liệu được cập nhật hàng ngày từ các trạm quan trắc.</li>
+          <li>Các chỉ số tuân theo tiêu chuẩn quốc tế (WHO, EPA).</li>
+          <li>Vui lòng trích dẫn nguồn EcoGuard khi sử dụng dữ liệu này.</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
